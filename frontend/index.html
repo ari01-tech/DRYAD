@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0d1718">
+  <title>DRYAD — Drought Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="/"><span class="brand-mark">D</span><span>DRYAD<small>EARTH INTELLIGENCE</small></span></a>
+    <div class="nav-label">WORKSPACE</div>
+    <a class="nav-item active" href="#"><span class="nav-icon">◈</span> Overview</a>
+    <a class="nav-item" href="#map-section"><span class="nav-icon">⌖</span> Regional map</a>
+    <a class="nav-item" href="#outlook"><span class="nav-icon">↗</span> Climate outlook</a>
+    <div class="sidebar-bottom">
+      <div class="data-status"><span class="pulse"></span><div><b>Live data connection</b><small>Open-Meteo provider</small></div></div>
+      <div class="sidebar-foot">DRYAD NEXT <span>v1.0</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><div class="eyebrow">OMAN · ENVIRONMENTAL MONITORING</div><h1>Drought intelligence</h1></div>
+      <div class="top-actions"><span class="updated" id="updated">Waiting for data</span><button class="refresh" id="refreshBtn">↻ <span>Refresh analysis</span></button></div>
+    </header>
+
+    <section class="intro-row">
+      <div><h2>Understand changing conditions.</h2><p>Explore recent climate signals and a short-range weather outlook across Oman.</p></div>
+      <div class="region-picker"><label for="regionSelect">ANALYSIS AREA</label><select id="regionSelect"></select></div>
+    </section>
+
+    <section class="metric-grid">
+      <article class="metric-card risk-card">
+        <div class="metric-head"><span>SCREENING RISK</span><span class="metric-symbol">◉</span></div>
+        <div class="risk-line"><strong id="riskLevel">—</strong><span class="risk-dot" id="riskDot"></span></div>
+        <div class="metric-note" id="riskNote">Select a region to load climate observations.</div>
+        <div class="risk-track"><span id="riskBar"></span></div>
+        <div class="metric-foot">Transparent 90-day heuristic</div>
+      </article>
+      <article class="metric-card">
+        <div class="metric-head"><span>90-DAY RAINFALL</span><span class="metric-symbol">⌁</span></div>
+        <div class="metric-value"><strong id="rainTotal">—</strong><small>mm</small></div>
+        <div class="metric-note">Compared with same seasonal window</div>
+        <div class="metric-delta" id="rainDelta">—</div>
+      </article>
+      <article class="metric-card">
+        <div class="metric-head"><span>TEMPERATURE ANOMALY</span><span class="metric-symbol">◌</span></div>
+        <div class="metric-value"><strong id="tempAnomaly">—</strong><small>°C</small></div>
+        <div class="metric-note">90-day mean vs historical window</div>
+        <div class="metric-delta" id="tempBaseline">Baseline: —</div>
+      </article>
+      <article class="metric-card">
+        <div class="metric-head"><span>DATA COVERAGE</span><span class="metric-symbol">▤</span></div>
+        <div class="metric-value"><strong id="periodDays">90</strong><small>days</small></div>
+        <div class="metric-note">Historical comparison window</div>
+        <div class="metric-delta" id="dataDate">Observations through —</div>
+      </article>
+    </section>
+
+    <section class="content-grid" id="map-section">
+      <article class="panel map-panel">
+        <div class="panel-head"><div><div class="eyebrow">GEOSPATIAL VIEW</div><h3>Oman monitoring map</h3></div><span class="layer-tag"><i></i> Satellite basemap</span></div>
+        <div id="map"></div>
+        <div class="map-legend"><span><i class="legend-dot low"></i> Low screening risk</span><span><i class="legend-dot mid"></i> Elevated</span><span><i class="legend-dot high"></i> High</span></div>
+      </article>
+      <article class="panel insight-panel">
+        <div class="panel-head"><div><div class="eyebrow">REGIONAL READOUT</div><h3 id="selectedTitle">Selected area</h3></div><span class="live-pill"><i></i> API</span></div>
+        <div class="insight-block"><span class="insight-label">RAINFALL DEVIATION</span><div class="insight-number" id="rainDeviation">—</div><p id="rainExplanation">Loading historical comparison…</p></div>
+        <div class="insight-divider"></div>
+        <div class="insight-block"><span class="insight-label">TEMPERATURE SIGNAL</span><div class="insight-number" id="temperatureSignal">—</div><p id="temperatureExplanation">Loading temperature comparison…</p></div>
+        <div class="insight-divider"></div>
+        <div class="source-note"><span class="source-icon">ⓘ</span><p id="methodNote">Risk is a screening heuristic, not an official drought declaration or agricultural advisory.</p></div>
+      </article>
+    </section>
+
+    <section class="panel outlook-panel" id="outlook">
+      <div class="panel-head"><div><div class="eyebrow">NEXT 7 DAYS</div><h3>Weather outlook</h3></div><span class="panel-subtitle">Forecast provider: Open-Meteo</span></div>
+      <div class="forecast-grid" id="forecastGrid"><div class="loading-row">Loading forecast…</div></div>
+    </section>
+
+    <section class="bottom-grid">
+      <article class="panel">
+        <div class="panel-head"><div><div class="eyebrow">DATA INTEGRITY</div><h3>What this analysis means</h3></div></div>
+        <div class="integrity-list">
+          <div><span class="integrity-check">✓</span><p><b>Observed climate data</b><small>Rainfall and air temperature are fetched from the Open-Meteo historical archive.</small></p></div>
+          <div><span class="integrity-check">✓</span><p><b>Comparable seasonal baseline</b><small>The recent 90-day window is compared with the same calendar window in up to five prior years.</small></p></div>
+          <div><span class="integrity-warn">!</span><p><b>Not a validated drought forecast</b><small>The risk score is an explainable screening rule. It is not SPI/SPEI, a trained ML model, or an official warning.</small></p></div>
+        </div>
+      </article>
+      <article class="panel ndvi-panel">
+        <div class="panel-head"><div><div class="eyebrow">SATELLITE ANALYTICS</div><h3>Vegetation health · NDVI</h3></div><span class="status-chip">SETUP REQUIRED</span></div>
+        <div class="ndvi-placeholder"><div class="ndvi-icon">◫</div><div><b>NDVI pipeline not connected</b><p>Connect Google Earth Engine to calculate vegetation indices from Sentinel-2 imagery. No synthetic NDVI values are displayed.</p></div></div>
+        <a class="text-link" href="README.md" target="_blank">View integration instructions ↗</a>
+      </article>
+    </section>
+    <footer>DRYAD  <span>Built and Designed by Ariam</span></footer>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/app.js"></script>
+</body></html>
